@@ -1,6 +1,8 @@
 # ⚑ Bannerfall Tactics — 12 unit types, 8 abilities, 3 campaign maps, boss finale
 
-[![make.fun](https://img.shields.io/badge/make.fun-turn--based%20tactics%20bounty-c9a24b)](https://make.fun/c/best-turn-based-tactics-game-20261213-1600)
+[![make.fun · best-turn-based-tactics-game-20261213-1600](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600?utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600)
+[![rank](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/idhrafi70-lang/bannerfall-tactics/rank.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600)
+[![reward](https://make.fun/badge/best-turn-based-tactics-game-20261213-1600/idhrafi70-lang/bannerfall-tactics/reward.svg)](https://make.fun/bounty/best-turn-based-tactics-game-20261213-1600?utm_source=github&utm_medium=readme&utm_campaign=best-turn-based-tactics-game-20261213-1600)
 
 A complete, original turn-based tactics game in the browser. Lead **6 heroes**
 (Knight, Archer, Pyromancer, Cleric, Rogue, Lancer) against **6 enemy classes**
