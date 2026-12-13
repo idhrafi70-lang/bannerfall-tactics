@@ -16,6 +16,7 @@ function hash(x, y, i) {
 const GROUND = {
   ".": ["#7fae56", "#6f9c4a"], F: ["#5d8a4c", "#4c7740"], H: ["#a8a06b", "#948c58"],
   W: ["#3d7fc4", "#2f6cae"], T: ["#9b8f7a", "#877c66"], R: ["#8d8a7c", "#79766a"],
+  S: ["#5e7a52", "#4d6844"], V: ["#b09a6e", "#9c865e"],
   "=": ["#a9805a", "#94704c"],
 };
 
@@ -42,6 +43,8 @@ function drawTerrain(ctx, state, time) {
       else if (letter === "T") drawFort(ctx, px, py);
       else if (letter === "R") drawRuins(ctx, px, py, x, y);
       else if (letter === "=") drawBridge(ctx, px, py);
+      else if (letter === "S") drawSwamp(ctx, px, py, x, y);
+      else if (letter === "V") drawVillage(ctx, px, py);
       ctx.strokeStyle = "rgba(24,32,18,0.35)";
       ctx.lineWidth = 1;
       ctx.strokeRect(px + 0.5, py + 0.5, TILE - 1, TILE - 1);
@@ -129,6 +132,74 @@ function drawBridge(ctx, px, py) {
   }
   ctx.fillStyle = "#6e5234";
   ctx.fillRect(px, py + 4, TILE, 6); ctx.fillRect(px, py + 54, TILE, 6);
+}
+
+function drawSwamp(ctx, px, py, x, y) {
+  ctx.fillStyle = "rgba(46,84,66,0.75)";
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath();
+    ctx.ellipse(px + 16 + i * 16, py + 20 + (i % 2) * 20, 13, 7, 0, 0, 7); ctx.fill();
+  }
+  ctx.strokeStyle = "#7fae56"; ctx.lineWidth = 2.2; ctx.lineCap = "round";
+  for (let i = 0; i < 5; i++) {
+    const rx = px + 10 + hash(x, y, i + 40) * 44, ry = py + 34 + hash(y, x, i + 50) * 18;
+    ctx.beginPath(); ctx.moveTo(rx, ry); ctx.quadraticCurveTo(rx + 3, ry - 12, rx + 7, ry - 15); ctx.stroke();
+  }
+  ctx.fillStyle = "rgba(190,240,200,0.5)";
+  ctx.beginPath(); ctx.arc(px + 24, py + 24, 3, 0, 7); ctx.arc(px + 42, py + 40, 2.4, 0, 7); ctx.fill();
+}
+
+function drawVillage(ctx, px, py) {
+  ctx.fillStyle = "#e8dcc0"; ctx.fillRect(px + 12, py + 26, 40, 28); // cottage walls
+  ctx.fillStyle = "#a83a32"; // roof
+  ctx.beginPath();
+  ctx.moveTo(px + 7, py + 27); ctx.lineTo(px + 32, py + 9); ctx.lineTo(px + 57, py + 27);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#5a4030"; ctx.fillRect(px + 27, py + 38, 10, 16); // door
+  ctx.fillStyle = "#ffd97a";
+  ctx.fillRect(px + 16, py + 34, 7, 7); ctx.fillRect(px + 42, py + 34, 7, 7); // lit windows
+  ctx.strokeStyle = "rgba(70,50,30,0.8)"; ctx.lineWidth = 1.8;
+  ctx.strokeRect(px + 12, py + 26, 40, 28);
+}
+
+// Weather you can see: rain streaks, drifting fog, falling snow, ash embers.
+function drawWeather(ctx, state, time) {
+  const w = state.map.weather || "clear";
+  if (w === "clear") return;
+  const W = GRID_W * TILE, H = GRID_H * TILE;
+  if (w === "rain") {
+    ctx.fillStyle = "rgba(40,60,110,0.16)"; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(190,220,255,0.55)"; ctx.lineWidth = 1.6; ctx.lineCap = "round";
+    for (let i = 0; i < 90; i++) {
+      const x = (hash(i, 3, 1) * W + time * 0.06) % W;
+      const y = (hash(i, 7, 2) * H + time * 0.42) % H;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 3, y + 11); ctx.stroke();
+    }
+  } else if (w === "fog") {
+    for (let i = 0; i < 7; i++) {
+      const y = 30 + i * 78 + Math.sin(time / 2400 + i) * 9;
+      const x = ((time * 0.012 + i * 190) % (W + 320)) - 160;
+      const g = ctx.createRadialGradient(x, y, 8, x, y, 170);
+      g.addColorStop(0, "rgba(225,235,245,0.30)"); g.addColorStop(1, "rgba(225,235,245,0)");
+      ctx.fillStyle = g; ctx.fillRect(x - 170, y - 90, 340, 180);
+    }
+  } else if (w === "snow") {
+    ctx.fillStyle = "rgba(230,242,255,0.14)"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "rgba(255,255,255,0.9)";
+    for (let i = 0; i < 110; i++) {
+      const x = (hash(i, 11, 1) * W + Math.sin(time / 700 + i) * 14 + W) % W;
+      const y = (hash(i, 13, 2) * H + time * 0.05 * (1 + hash(i, 1, 3))) % H;
+      ctx.beginPath(); ctx.arc(x, y, 1.4 + hash(i, 2, 4) * 2.2, 0, 7); ctx.fill();
+    }
+  } else if (w === "ash") {
+    ctx.fillStyle = "rgba(70,40,30,0.20)"; ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 80; i++) {
+      const x = (hash(i, 17, 1) * W + time * 0.03) % W;
+      const y = (hash(i, 19, 2) * H + time * 0.07) % H;
+      ctx.fillStyle = i % 4 ? "rgba(200,190,180,0.75)" : "rgba(255,150,60,0.95)";
+      ctx.beginPath(); ctx.arc(x, y, i % 4 ? 1.8 : 2.6, 0, 7); ctx.fill();
+    }
+  }
 }
 
 function drawOverlays(ctx, view, time) {
@@ -425,6 +496,149 @@ function drawSilhouette(ctx, unit, cx, cy, time) {
       ctx.fillStyle = "#ffcf4d"; ctx.fillRect(cx - 16, cy + 6, 32, 6); // war belt
       break;
     }
+    case "druid": {
+      body(ctx, cx, cy, c, "#3d7a2e");
+      ctx.fillStyle = "#4c8a3d"; // leaf hood
+      ctx.beginPath(); ctx.arc(cx, cy - 19, 11, Math.PI * 0.9, Math.PI * 2.1); ctx.fill();
+      ctx.fillStyle = "#7ed957";
+      for (let i = -1; i <= 1; i++) {
+        ctx.beginPath();
+        ctx.ellipse(cx + i * 8, cy - 31 - (i === 0 ? 3 : 0), 4.4, 8, i * 0.5, 0, 7); ctx.fill();
+      }
+      ctx.strokeStyle = "#5a4030"; ctx.lineWidth = 3.8; // gnarled staff
+      ctx.beginPath(); ctx.moveTo(cx + 16, cy + 18);
+      ctx.quadraticCurveTo(cx + 13, cy - 4, cx + 18, cy - 24); ctx.stroke();
+      ctx.fillStyle = "#b8e986";
+      ctx.beginPath(); ctx.arc(cx + 18, cy - 28, 5.4, 0, 7); ctx.fill();
+      ctx.fillStyle = "#3d7a2e"; ctx.fillRect(cx - 12, cy + 3, 24, 5); // vine belt
+      break;
+    }
+    case "paladin": {
+      body(ctx, cx, cy, "#f7ead0", "#c9a24b");
+      ctx.fillStyle = "#e8eef7"; // winged helm
+      ctx.beginPath(); ctx.arc(cx, cy - 20, 9.4, Math.PI, 0); ctx.fill();
+      ctx.fillRect(cx - 9.4, cy - 20, 18.8, 6);
+      ctx.fillStyle = "#ffd97a";
+      for (const dir of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(cx + dir * 8, cy - 27);
+        ctx.quadraticCurveTo(cx + dir * 21, cy - 34, cx + dir * 20, cy - 20);
+        ctx.quadraticCurveTo(cx + dir * 13, cy - 22, cx + dir * 8, cy - 20);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.fillStyle = "#fff6e0"; // tower shield, gold sun
+      ctx.beginPath();
+      ctx.moveTo(cx - 21, cy - 10); ctx.lineTo(cx - 6, cy - 10); ctx.lineTo(cx - 6, cy + 10);
+      ctx.quadraticCurveTo(cx - 13.5, cy + 19, cx - 21, cy + 10); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#c9a24b"; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.fillStyle = "#e8b64c";
+      ctx.beginPath(); ctx.arc(cx - 13.5, cy, 5, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#e8eef7"; ctx.lineWidth = 4.4; // mace
+      ctx.beginPath(); ctx.moveTo(cx + 13, cy + 8); ctx.lineTo(cx + 22, cy - 12); ctx.stroke();
+      ctx.fillStyle = "#ffd97a";
+      ctx.beginPath(); ctx.arc(cx + 23, cy - 16, 6, 0, 7); ctx.fill();
+      break;
+    }
+    case "wolf": {
+      const lope = Math.sin(time / 160 + unit.x * 2) * 1.6;
+      ctx.fillStyle = "rgba(0,0,0,0.30)";
+      ctx.beginPath(); ctx.ellipse(cx, cy + 20, 21, 6.5, 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#6e7382"; ctx.lineWidth = 4.4; // legs
+      for (const [lx, ph] of [[-13, 0], [-7, 1], [9, 1], [15, 0]]) {
+        ctx.beginPath(); ctx.moveTo(cx + lx, cy + 8);
+        ctx.lineTo(cx + lx + (ph ? lope : -lope), cy + 20); ctx.stroke();
+      }
+      const grad = ctx.createLinearGradient(cx, cy - 16, cx, cy + 14);
+      grad.addColorStop(0, "#8f95a3"); grad.addColorStop(1, "#454a56");
+      ctx.fillStyle = grad; // lean body
+      ctx.beginPath(); ctx.ellipse(cx, cy, 21, 12.5, 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = "rgba(15,18,30,0.7)"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); // head + snout
+      ctx.arc(cx + 19, cy - 9, 9.4, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx + 24, cy - 13); ctx.lineTo(cx + 35, cy - 7); ctx.lineTo(cx + 24, cy - 3);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#3a3e48"; // ears + nose
+      for (const ex of [13, 21]) {
+        ctx.beginPath();
+        ctx.moveTo(cx + ex - 3, cy - 16); ctx.lineTo(cx + ex, cy - 25); ctx.lineTo(cx + ex + 3.4, cy - 16);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(cx + 34, cy - 7.4, 2.4, 0, 7); ctx.fill();
+      ctx.fillStyle = "#ffcf4d"; // amber eye
+      ctx.beginPath(); ctx.arc(cx + 21, cy - 11, 2.2, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#5e636f"; ctx.lineWidth = 5; // tail
+      ctx.beginPath(); ctx.moveTo(cx - 20, cy - 4);
+      ctx.quadraticCurveTo(cx - 31, cy - 12 + lope, cx - 33, cy - 2); ctx.stroke();
+      ctx.fillStyle = "#e0524a"; ctx.fillRect(cx + 11, cy - 6, 9, 4.6); // ash collar
+      break;
+    }
+    case "cultist": {
+      body(ctx, cx, cy, c, "#47203c");
+      ctx.fillStyle = "#33203a"; // deep hood
+      ctx.beginPath(); ctx.arc(cx, cy - 18, 11.4, Math.PI * 0.88, Math.PI * 2.12); ctx.fill();
+      ctx.fillStyle = "#1c1024";
+      ctx.beginPath(); ctx.ellipse(cx, cy - 17, 7.6, 8.6, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#ff6b9d"; // glowing eyes
+      ctx.beginPath(); ctx.arc(cx - 3.4, cy - 18.4, 1.9, 0, 7); ctx.arc(cx + 3.4, cy - 18.4, 1.9, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#d7dee9"; ctx.lineWidth = 3.4; // ritual dagger
+      ctx.beginPath(); ctx.moveTo(cx + 14, cy + 6); ctx.lineTo(cx + 25, cy - 10); ctx.stroke();
+      ctx.fillStyle = "#ff6b9d";
+      ctx.beginPath(); ctx.arc(cx + 26, cy - 13, 4, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#e8b64c"; ctx.lineWidth = 2.6; // gold chain sigil
+      ctx.beginPath(); ctx.arc(cx, cy + 2, 6, 0.25, Math.PI - 0.25); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy + 9, 3.2, 0, 7); ctx.stroke();
+      break;
+    }
+    case "golem": {
+      body(ctx, cx, cy + 3, "#a8a29a", "#6e6a62", 1.42);
+      ctx.fillStyle = "#8a857c"; // slab head, moss cap
+      ctx.fillRect(cx - 10, cy - 36, 20, 15);
+      ctx.strokeStyle = "rgba(15,18,30,0.7)"; ctx.lineWidth = 2; ctx.strokeRect(cx - 10, cy - 36, 20, 15);
+      ctx.fillStyle = "#5d8a4c"; ctx.fillRect(cx - 10, cy - 39, 20, 5);
+      ctx.fillStyle = "#ffb03c"; // furnace eyes
+      ctx.fillRect(cx - 6.4, cy - 30, 4.4, 3.4); ctx.fillRect(cx + 2, cy - 30, 4.4, 3.4);
+      ctx.strokeStyle = "#5a564e"; ctx.lineWidth = 2.2; // cracks
+      ctx.beginPath();
+      ctx.moveTo(cx - 12, cy - 8); ctx.lineTo(cx - 5, cy + 2); ctx.lineTo(cx - 9, cy + 12);
+      ctx.moveTo(cx + 13, cy - 12); ctx.lineTo(cx + 7, cy - 2); ctx.stroke();
+      ctx.fillStyle = "#7d786e"; // boulder fists
+      ctx.beginPath(); ctx.arc(cx - 23, cy + 10, 9, 0, 7); ctx.arc(cx + 23, cy + 10, 9.6, 0, 7); ctx.fill();
+      ctx.strokeStyle = "rgba(15,18,30,0.7)"; ctx.stroke();
+      ctx.fillStyle = "#ffb03c"; // core
+      ctx.beginPath(); ctx.arc(cx, cy + 4, 4.6 + Math.sin(time / 240) * 0.8, 0, 7); ctx.fill();
+      break;
+    }
+    case "frostwitch": {
+      body(ctx, cx, cy, "#dcefff", "#7ab8d9");
+      ctx.fillStyle = "#eef8ff"; // pale hair sweep
+      ctx.beginPath();
+      ctx.moveTo(cx - 11, cy - 24); ctx.quadraticCurveTo(cx, cy - 38, cx + 11, cy - 24);
+      ctx.quadraticCurveTo(cx + 14, cy - 4, cx + 9, cy + 8);
+      ctx.lineTo(cx + 4, cy - 12); ctx.lineTo(cx - 4, cy - 12); ctx.lineTo(cx - 9, cy + 8);
+      ctx.quadraticCurveTo(cx - 14, cy - 4, cx - 11, cy - 24);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#a8e6ff"; // ice crown shards
+      for (let i = -1; i <= 1; i++) {
+        ctx.beginPath();
+        ctx.moveTo(cx + i * 8 - 3.4, cy - 30); ctx.lineTo(cx + i * 8, cy - 44 - (i === 0 ? 4 : 0));
+        ctx.lineTo(cx + i * 8 + 3.4, cy - 30); ctx.closePath(); ctx.fill();
+      }
+      ctx.fillStyle = "#1c4a6e"; // cold eyes
+      ctx.beginPath(); ctx.arc(cx - 3.6, cy - 19, 1.9, 0, 7); ctx.arc(cx + 3.6, cy - 19, 1.9, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#7ab8d9"; ctx.lineWidth = 3.6; // frost staff
+      ctx.beginPath(); ctx.moveTo(cx + 16, cy + 18); ctx.lineTo(cx + 19, cy - 24); ctx.stroke();
+      ctx.fillStyle = "#cfeeff"; // snowflake orb
+      ctx.beginPath(); ctx.arc(cx + 19, cy - 29, 6.4, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+      for (let i = 0; i < 3; i++) {
+        const a = (i / 3) * Math.PI;
+        ctx.beginPath();
+        ctx.moveTo(cx + 19 - Math.cos(a) * 5, cy - 29 - Math.sin(a) * 5);
+        ctx.lineTo(cx + 19 + Math.cos(a) * 5, cy - 29 + Math.sin(a) * 5); ctx.stroke();
+      }
+      break;
+    }
     default:
       body(ctx, cx, cy, c, "#444");
   }
@@ -451,7 +665,7 @@ function drawUnit(ctx, state, unit, view, time) {
   drawSilhouette(ctx, unit, cx, cy, time);
   ctx.globalAlpha = 1;
   // name + level
-  ctx.font = "800 12.5px 'Trebuchet MS', sans-serif";
+  ctx.font = "800 11.5px 'Trebuchet MS', sans-serif";
   ctx.textAlign = "center";
   const label = unit.side === "player" ? `${unit.name} Lv${unit.level}` : unit.name;
   const w = ctx.measureText(label).width + 12;
@@ -481,6 +695,8 @@ function drawUnit(ctx, state, unit, view, time) {
   if (unit.status.shield > 0) icons.push("🛡");
   if (unit.status.guard > 0) icons.push("🧱");
   if (unit.status.slow > 0) icons.push("🐌");
+  if (unit.status.root > 0) icons.push("🌿");
+  if (unit.status.rally > 0) icons.push("⚑");
   if (icons.length) {
     ctx.font = "14px sans-serif";
     ctx.fillText(icons.join(""), cx + 24, cy - 34);
@@ -529,6 +745,11 @@ export function drawBoard(ctx, state, view, time) {
     ctx.fillText(f.text, f.x, f.y);
   }
   ctx.globalAlpha = 1;
+  drawWeather(ctx, state, time);
+  // soft vignette so the board reads as one lit battlefield
+  const vg = ctx.createRadialGradient(384, 288, 300, 384, 288, 560);
+  vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(8,10,22,0.30)");
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, GRID_W * TILE, GRID_H * TILE);
   ctx.restore();
 }
 

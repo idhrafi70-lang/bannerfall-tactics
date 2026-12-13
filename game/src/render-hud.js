@@ -1,20 +1,26 @@
 // HUD renderer: combat forecast card, unit card, turn-order chips,
 // ability buttons and the battle log. DOM, so every number stays crisp.
 
-import { ABILITIES } from "./data-units.js";
+import { ABILITIES, RELICS } from "./data-units.js";
+import { WEATHER } from "./data-maps.js";
 import { terrainAt } from "./data-maps.js";
 
 const el = (id) => document.getElementById(id);
 
 export function renderTopBar(state) {
-  el("mapTitle").textContent = `Map ${state.mapIndex + 1}/3 · ${state.map.name}`;
+  const modeLabel = state.mode === "campaign" ? `Map ${state.mapIndex + 1}/6`
+    : state.mode === "endless" ? `Endless · Wave ${state.wave || 1}`
+    : state.mode === "daily" ? "Daily Battle" : "Skirmish";
+  const w = WEATHER[state.map.weather || "clear"];
+  el("mapTitle").textContent = `${modeLabel} · ${state.map.name} · ${w.icon} ${w.name}`;
   const badge = el("turnBadge");
   const phaseText = state.phase === "player" ? "YOUR PHASE"
     : state.phase === "enemy" ? "ENEMY PHASE" : state.phase.toUpperCase();
   badge.textContent = `TURN ${state.turn} · ${phaseText}`;
   badge.classList.toggle("enemy", state.phase === "enemy");
   const foes = state.units.filter((u) => u.hp > 0 && u.side === "enemy").length;
-  el("objective").textContent = `${state.map.objective} · ${foes} foe${foes === 1 ? "" : "s"} left`;
+  const relics = (state.relics || []).map((r) => RELICS[r].icon).join(" ");
+  el("objective").textContent = `${state.map.objective} · ${foes} foe${foes === 1 ? "" : "s"} left${relics ? ` · ${relics}` : ""}`;
 }
 
 export function renderForecast(state, forecast, attacker, defender, abilityName) {
@@ -58,6 +64,8 @@ export function renderUnitCard(state, unit) {
     unit.status.shield > 0 ? `🛡 shield ${unit.status.shield}` : "",
     unit.status.guard > 0 ? "🧱 guarding" : "",
     unit.status.slow > 0 ? "🐌 slowed" : "",
+    unit.status.root > 0 ? "🌿 rooted" : "",
+    unit.status.rally > 0 ? "⚑ rallied +3 ATK" : "",
   ].filter(Boolean).join(" · ");
   title.textContent = unit.side === "player"
     ? `${unit.name} the ${unit.typeName} · Lv${unit.level}`

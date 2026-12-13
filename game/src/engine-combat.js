@@ -8,14 +8,24 @@ export function forecastAttack(state, attacker, defender, fromX = attacker.x, fr
   const terr = terrainAt(state.map, defender.x, defender.y);
   const flank = isFlanking(state, attacker, defender);
   const hillBonus = attacker.range[1] > 1 && terrainAt(state.map, fromX, fromY)?.rangedBonus ? 2 : 0;
-  const raw = attacker.atk + hillBonus + (flank ? 4 : 0);
+  const rally = attacker.status.rally > 0 ? 3 : 0;
+  const raw = attacker.atk + hillBonus + rally + (flank ? 4 : 0);
   let dmg = Math.max(1, raw - defender.def - (terr ? terr.def : 0));
   if (defender.status.guard > 0) dmg = Math.max(1, Math.floor(dmg / 2));
-  const hit = clamp(92 - (terr ? terr.cover : 0) + (flank ? 15 : 0)
-    - (defender.speed - attacker.speed) * 2, 55, 98);
-  const crit = attacker.crit || 10;
+  const dist = Math.abs(fromX - defender.x) + Math.abs(fromY - defender.y);
+  const weather = state.map.weather || "clear";
+  let weatherHit = 0;
+  if (weather === "rain" && dist > 1) weatherHit = -10;
+  if (weather === "fog" && dist > 2) weatherHit = -15;
+  const hit = clamp(92 - (terr ? terr.cover : 0) + (flank ? 15 : 0) + weatherHit
+    + (attacker.hitBonus || 0)
+    - (defender.speed - attacker.speed) * 2, 45, 98);
+  const crit = (attacker.crit || 10) + (weather === "ash" ? 10 : 0);
   const notes = [];
   if (flank) notes.push("FLANK +4 dmg, +15% hit");
+  if (rally) notes.push("Rallied +3 dmg");
+  if (weatherHit) notes.push(`${weather === "rain" ? "Rain" : "Fog"} ${weatherHit}% hit`);
+  if (weather === "ash") notes.push("Ashstorm +10% crit");
   if (hillBonus) notes.push("High ground +2 dmg");
   if (terr && terr.cover) notes.push(`${terr.name} cover -${terr.cover}% hit`);
   if (defender.status.guard > 0) notes.push("Guarding: damage halved");
@@ -111,11 +121,13 @@ export function tickStatuses(state, side, events) {
       const terr = terrainAt(state.map, u.x, u.y);
       if (terr && terr.heal && u.hp < u.maxHp) {
         const healed = healUnit(u, terr.heal);
-        if (healed > 0) events.push({ type: "heal", unit: u, amount: healed, label: "fort" });
+        if (healed > 0) events.push({ type: "heal", unit: u, amount: healed, label: terr.name.toLowerCase() });
       }
     }
     if (u.status.guard > 0) u.status.guard -= 1;
     if (u.status.slow > 0) u.status.slow -= 1;
+    if (u.status.root > 0) u.status.root -= 1;
+    if (u.status.rally > 0) u.status.rally -= 1;
     if (u.abilityCd > 0) u.abilityCd -= 1;
   }
 }

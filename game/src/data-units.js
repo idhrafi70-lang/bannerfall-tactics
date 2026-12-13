@@ -1,5 +1,6 @@
-// Bannerfall Tactics roster: 6 hero classes, 6 enemy classes (incl. the boss),
-// and the 8 abilities every hero can combine with positioning and terrain.
+// Bannerfall Tactics roster v2: 8 hero classes (pick a squad of 6),
+// 10 enemy classes (incl. the boss), and 16 abilities — 8 hero signatures,
+// Guard + Potion for every hero, and 6 enemy specials the AI really uses.
 
 export const ABILITIES = {
   shieldwall: { name: "Shield Wall", icon: "🛡", cd: 3, kind: "self",
@@ -14,15 +15,29 @@ export const ABILITIES = {
     desc: "Teleport up to 4 tiles, then still attack. Backstabs crit hard." },
   pierce: { name: "Piercing Charge", icon: "🔱", cd: 3, kind: "line", range: [1, 3], power: 0.85,
     desc: "Spear through a 3-tile line: 85% damage to every enemy in it." },
+  entangle: { name: "Entangle", icon: "🌿", cd: 3, kind: "area", range: [1, 3], power: 0.5,
+    desc: "Roots burst in a cross (range 1-3): 50% damage, foes Rooted (no move) 1 turn." },
+  aegis: { name: "Aegis Blessing", icon: "✨", cd: 3, kind: "ally", range: [0, 2],
+    desc: "Bless an ally in range 2: heal 10, +12 shield, +3 ATK rally for 2 turns." },
   guard: { name: "Guard", icon: "🧱", cd: 0, kind: "self",
     desc: "Brace: halve all damage taken until your next turn." },
   potion: { name: "Potion", icon: "🧪", cd: 0, kind: "self",
     desc: "Drink a field potion: restore 14 HP. One per hero per map." },
+  hex: { name: "Hex", icon: "☠", cd: 0, kind: "enemy",
+    desc: "Shaman hex: damage plus poison and slow." },
+  cleave: { name: "Cleave", icon: "🪓", cd: 0, kind: "enemy",
+    desc: "Warlord Vex hits every hero standing beside him." },
+  pounce: { name: "Pounce", icon: "🐺", cd: 0, kind: "enemy",
+    desc: "Ash Wolf leaps in: +5 damage when it moves 3+ tiles to strike." },
+  drain: { name: "Soul Drain", icon: "🩸", cd: 0, kind: "enemy",
+    desc: "Cultist drains life: heals itself for half the damage dealt." },
+  slam: { name: "Slam", icon: "🪨", cd: 0, kind: "enemy",
+    desc: "Stone Golem slams the ground: every adjacent hero takes damage." },
+  frostnova: { name: "Frost Nova", icon: "❄", cd: 0, kind: "enemy",
+    desc: "Frost Witch chills her target: damage plus Slow (-2 move)." },
 };
 
-// silhouette drives the vector drawing in render-board.js so classes read at a glance.
 export const UNIT_TYPES = {
-  // ---- the six heroes of the Banner ----
   knight: { name: "Knight", hero: "Bram", side: "player", silhouette: "knight", color: "#4f8ff7",
     hp: 42, atk: 12, def: 5, move: 4, range: [1, 1], speed: 5, ability: "shieldwall",
     desc: "Armoured anchor. Shield Wall turns a chokepoint into a fortress." },
@@ -41,7 +56,12 @@ export const UNIT_TYPES = {
   lancer: { name: "Lancer", hero: "Tomas", side: "player", silhouette: "lancer", color: "#5cc8d7",
     hp: 35, atk: 13, def: 3, move: 6, range: [1, 1], speed: 7, ability: "pierce",
     desc: "Long spear, longer charge. Piercing Charge skewers a whole line." },
-  // ---- the six enemy classes of the Ashen Court ----
+  druid: { name: "Druid", hero: "Moss", side: "player", silhouette: "druid", color: "#7ed957",
+    hp: 31, atk: 11, def: 3, move: 5, range: [1, 2], speed: 6, ability: "entangle",
+    desc: "Entangle roots a whole cross in place — then your line walks up free." },
+  paladin: { name: "Paladin", hero: "Serah", side: "player", silhouette: "paladin", color: "#ffd97a",
+    hp: 38, atk: 11, def: 4, move: 4, range: [1, 1], speed: 5, ability: "aegis",
+    desc: "Aegis Blessing heals, shields and rallies an ally (+3 ATK) at once." },
   grunt: { name: "Ash Grunt", side: "enemy", silhouette: "grunt", color: "#c6503f",
     hp: 24, atk: 8, def: 2, move: 4, range: [1, 1], speed: 5,
     desc: "Axe infantry. Dangerous in a mob, soft alone." },
@@ -49,7 +69,7 @@ export const UNIT_TYPES = {
     hp: 20, atk: 9, def: 1, move: 4, range: [2, 3], speed: 6,
     desc: "Bolts from range 2-3. Rush him: he cannot shoot point-blank." },
   shaman: { name: "Hex Shaman", side: "enemy", silhouette: "shaman", color: "#9a5fd0",
-    hp: 21, atk: 8, def: 1, move: 4, range: [1, 2], speed: 6, hex: true,
+    hp: 21, atk: 8, def: 1, move: 4, range: [1, 2], speed: 6, hex: true, special: "hex",
     desc: "Heals his allies, or hexes your heroes with poison." },
   brute: { name: "Cinder Brute", side: "enemy", silhouette: "brute", color: "#a83a32",
     hp: 38, atk: 12, def: 4, move: 3, range: [1, 1], speed: 3,
@@ -57,12 +77,38 @@ export const UNIT_TYPES = {
   wraith: { name: "Pale Wraith", side: "enemy", silhouette: "wraith", color: "#cfd8ff",
     hp: 20, atk: 10, def: 1, move: 6, range: [1, 1], speed: 11,
     desc: "Drifts over rivers and ruins alike, hunting your weakest hero." },
+  wolf: { name: "Ash Wolf", side: "enemy", silhouette: "wolf", color: "#8a8f9e",
+    hp: 19, atk: 9, def: 1, move: 7, range: [1, 1], speed: 12, special: "pounce",
+    desc: "Pounces from 3+ tiles away for +5 damage. Don't leave stragglers." },
+  cultist: { name: "Soul Cultist", side: "enemy", silhouette: "cultist", color: "#7a3b69",
+    hp: 22, atk: 10, def: 1, move: 4, range: [1, 2], speed: 6, special: "drain",
+    desc: "Soul Drain heals him for half the damage he deals. Burst him down." },
+  golem: { name: "Stone Golem", side: "enemy", silhouette: "golem", color: "#9a958c",
+    hp: 48, atk: 11, def: 6, move: 3, range: [1, 1], speed: 2, special: "slam",
+    desc: "Slam hits every hero beside it. Spread out, or Guard the tank." },
+  frostwitch: { name: "Frost Witch", side: "enemy", silhouette: "frostwitch", color: "#a8e6ff",
+    hp: 21, atk: 10, def: 1, move: 4, range: [1, 3], speed: 7, special: "frostnova",
+    desc: "Frost Nova slows your heroes (-2 move) from range 3." },
   warlord: { name: "Warlord Vex", side: "enemy", silhouette: "warlord", color: "#ffcf4d", boss: true,
-    hp: 68, atk: 14, def: 5, move: 4, range: [1, 1], speed: 7, cleave: true,
+    hp: 76, atk: 14, def: 5, move: 4, range: [1, 1], speed: 7, cleave: true, special: "cleave",
     desc: "The Ashen Court's champion. His cleave hits everyone beside him." },
 };
 
-export const HERO_ORDER = ["knight", "archer", "mage", "cleric", "rogue", "lancer"];
+export const HERO_ORDER = ["knight", "archer", "mage", "cleric", "rogue", "lancer", "druid", "paladin"];
+export const DEFAULT_SQUAD = ["knight", "archer", "mage", "cleric", "rogue", "lancer"];
+
+// Relics: after each campaign map you draft 1 of 3 — a real, permanent
+// squad-wide modifier applied whenever heroes take the field.
+export const RELICS = {
+  banner: { name: "Banner of Dawn", icon: "⚑", desc: "+1 ATK to every hero." },
+  ironwood: { name: "Ironwood Charm", icon: "🪵", desc: "+2 DEF to every hero." },
+  swift: { name: "Swift Boots", icon: "🥾", desc: "+1 MOVE to every hero." },
+  heart: { name: "Heartstone", icon: "❤", desc: "+9 max HP to every hero." },
+  ember: { name: "Ember Charm", icon: "🔥", desc: "+12% crit chance to every hero." },
+  aegisrelic: { name: "Aegis Sigil", icon: "🛡", desc: "Every hero starts each map with an 8 HP shield." },
+  flask: { name: "Twin Flask", icon: "🧪", desc: "Every hero carries a second potion." },
+  focus: { name: "Hawkseye Lens", icon: "🎯", desc: "+8% hit chance to every hero." },
+};
 
 export function describeUnitType(typeKey) {
   const t = UNIT_TYPES[typeKey];

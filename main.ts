@@ -1,6 +1,7 @@
 // Bannerfall Tactics hand-in (Node 22, standard library only): the game is this
-// directory's game/ folder — a complete turn-based tactics campaign (12 unit
-// types, 8 abilities, 6 terrain kinds, 3 maps, boss finale) as plain static
+// directory's game/ folder — a complete turn-based tactics game (18 unit
+// types, 16 abilities, 8 terrain kinds, 6 campaign maps with weather, relic
+// drafts, Campaign/Skirmish/Endless/Daily modes, boss finale) as plain static
 // files a desktop browser loads offline, no library and no network request.
 // This program copies game/ and screenshots/ from beside this file to /output
 // and writes /output/dossier.json, the summary the judge reads, with the

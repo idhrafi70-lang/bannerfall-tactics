@@ -25,6 +25,7 @@ export function unitAt(units, x, y) {
 
 // Effective move points: slow status and difficulty already folded into unit.move.
 export function movePoints(unit) {
+  if (unit.status.root > 0) return 0; // Entangle: rooted units cannot move
   return Math.max(1, unit.move - (unit.status.slow > 0 ? 2 : 0));
 }
 
