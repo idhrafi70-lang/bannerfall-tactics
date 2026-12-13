@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bannerfall Tactics — 12 unit types, 8 abilities, 3 campaign maps</title>
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div id="brand"><span id="brandMark">⚑</span> BANNERFALL <em>TACTICS</em></div>
+    <div id="mapTitle">Map 1 · Ember Ford</div>
+    <div id="turnBadge">TURN 1 · YOUR PHASE</div>
+    <div id="objective">Rout the enemy force</div>
+    <button id="muteBtn" title="Mute (M)">♪</button>
+    <button id="helpBtn" title="Help (H)">?</button>
+  </header>
+  <main id="layout">
+    <section id="boardWrap">
+      <canvas id="board" width="768" height="576" aria-label="Bannerfall Tactics battle grid"></canvas>
+      <div id="banner" class="hidden"></div>
+      <div id="overlay" class="hidden"></div>
+      <div id="actionBar">
+        <div id="selectedChip">Select a hero</div>
+        <div id="abilityButtons"></div>
+        <button id="undoBtn" class="actBtn hidden">↩ Undo move</button>
+        <button id="endTurnBtn">END TURN ⏎</button>
+      </div>
+      <div id="logStrip"></div>
+    </section>
+    <aside id="sidePanel">
+      <section id="forecastCard" class="card">
+        <h2>⚔ COMBAT FORECAST</h2>
+        <div id="forecastBody">Hover an enemy in range to preview damage, hit chance and the counterattack before you commit.</div>
+      </section>
+      <section id="unitCard" class="card">
+        <h2 id="unitCardTitle">UNIT</h2>
+        <div id="unitCardBody">Click a blue hero. Blue tiles = movement, red rings = attack range, gold = ability area.</div>
+      </section>
+      <section id="orderCard" class="card">
+        <h2>TURN ORDER</h2>
+        <div id="turnOrder"></div>
+        <div id="phaseNote"></div>
+      </section>
+      <section id="terrainCard" class="card">
+        <h2>TERRAIN</h2>
+        <div id="terrainBody">Forest +2 DEF · 15% cover · move cost 2<br>Hill +1 DEF · ranged +1 range · cost 2<br>Fort +3 DEF · heals 3 each turn<br>Ruins +2 DEF · cost 2 · River impassable</div>
+      </section>
+      <section id="logCard" class="card">
+        <h2>BATTLE LOG</h2>
+        <div id="battleLog"></div>
+      </section>
+    </aside>
+  </main>
+  <footer id="controlsHint">Mouse: select · move · attack &nbsp;|&nbsp; Arrows/WASD cursor · Enter confirm · Tab next hero · 1–5 actions · E end turn · Esc cancel/undo · H help</footer>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

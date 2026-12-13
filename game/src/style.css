@@ -1,0 +1,100 @@
+/* Bannerfall Tactics layout: board left, forecast + turn order right, actions below. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: #10131f; }
+body { font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif; color: #f2ead8; }
+#app { width: 1280px; height: 800px; margin: 0 auto; display: flex; flex-direction: column;
+  background: radial-gradient(1100px 620px at 32% 18%, #2a3358 0%, #171c31 55%, #10131f 100%); }
+#topbar { height: 54px; flex: none; display: flex; align-items: center; gap: 16px; padding: 0 14px;
+  background: linear-gradient(180deg, #232b4a, #171d36); border-bottom: 3px solid #c9a24b; }
+#brand { font-size: 22px; font-weight: 900; letter-spacing: 1.2px; color: #ffd97a; text-shadow: 0 2px 0 #6d5214; white-space: nowrap; }
+#brand em { color: #8fd0ff; font-style: normal; }
+#brandMark { color: #ff6b5e; }
+#mapTitle { font-size: 16.5px; font-weight: 700; color: #fff; white-space: nowrap; }
+#turnBadge { font-size: 15px; font-weight: 900; padding: 6px 13px; border-radius: 999px; white-space: nowrap;
+  background: linear-gradient(180deg, #3f8cff, #1d5fd6); color: #fff; box-shadow: 0 2px 8px #0008; }
+#turnBadge.enemy { background: linear-gradient(180deg, #e0524a, #9c241e); }
+#objective { margin-left: auto; font-size: 14.5px; color: #ffe9b0; font-weight: 700; white-space: nowrap; }
+#topbar button { width: 36px; height: 36px; border-radius: 9px; border: 2px solid #c9a24b;
+  background: #232b4a; color: #ffd97a; font-size: 18px; font-weight: 900; cursor: pointer; }
+#layout { flex: 1; display: flex; gap: 10px; padding: 10px 10px 4px; min-height: 0; }
+#boardWrap { width: 768px; flex: none; position: relative; display: flex; flex-direction: column; }
+#board { width: 768px; height: 576px; border-radius: 12px; border: 3px solid #c9a24b;
+  box-shadow: 0 10px 34px #000c, inset 0 0 0 2px #0006; cursor: pointer; background: #5d7a43; }
+#banner { position: absolute; top: 218px; left: 0; right: 0; text-align: center; pointer-events: none;
+  font-size: 52px; font-weight: 900; letter-spacing: 3px; color: #fff;
+  text-shadow: 0 3px 0 #7a2d1d, 0 8px 26px #000; animation: bannerIn .45s ease-out; z-index: 5; }
+#banner small { display: block; font-size: 20px; letter-spacing: 1px; color: #ffe9b0; }
+@keyframes bannerIn { from { transform: scale(1.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+#overlay { position: absolute; inset: 0 0 138px 0; z-index: 6; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 30px;
+  background: radial-gradient(560px 380px at 50% 42%, rgba(24,30,58,.88), rgba(10,12,24,.96));
+  border-radius: 12px; border: 3px solid #c9a24b; }
+#overlay h1 { font-size: 54px; letter-spacing: 2px; color: #ffd97a; text-shadow: 0 3px 0 #6d5214, 0 10px 30px #000; }
+#overlay h2 { font-size: 24px; color: #8fd0ff; }
+#overlay p { font-size: 18px; line-height: 1.45; max-width: 600px; color: #f2ead8; }
+#overlay .bigBtn { font-size: 21px; font-weight: 900; padding: 13px 34px; border-radius: 12px; cursor: pointer;
+  border: 3px solid #ffe9b0; background: linear-gradient(180deg, #e8b64c, #b57f1e); color: #2a1c05;
+  box-shadow: 0 6px 18px #000a; }
+#overlay .bigBtn:hover { filter: brightness(1.12); }
+#overlay .diffRow { display: flex; gap: 12px; }
+#overlay .diffBtn { font-size: 17px; font-weight: 800; padding: 9px 20px; border-radius: 10px; cursor: pointer;
+  border: 2px solid #8fd0ff; background: #1b2342; color: #cfe9ff; }
+#overlay .diffBtn.on { background: #2b6fd6; color: #fff; }
+#overlay .statGrid { display: flex; gap: 26px; font-size: 19px; }
+#overlay .statGrid b { display: block; font-size: 34px; color: #ffd97a; }
+#overlay .rosterLine { font-size: 16px; color: #cfe9ff; }
+.hidden { display: none !important; }
+#actionBar { height: 64px; flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 2px 4px; }
+#selectedChip { min-width: 168px; font-size: 16px; font-weight: 800; color: #ffe9b0; line-height: 1.15; }
+#selectedChip small { display: block; font-size: 13px; color: #b9c6e8; font-weight: 600; }
+#abilityButtons { display: flex; gap: 7px; flex: 1; }
+.actBtn { flex: 1; min-height: 48px; border-radius: 10px; border: 2px solid #5a6ea8; cursor: pointer;
+  background: linear-gradient(180deg, #2c3763, #1d2547); color: #eaf1ff; font-size: 15px; font-weight: 800;
+  line-height: 1.1; padding: 4px 2px; }
+.actBtn small { display: block; font-size: 11.5px; color: #a9bde8; font-weight: 600; }
+.actBtn:hover:not(:disabled) { border-color: #ffd97a; }
+.actBtn.armed { background: linear-gradient(180deg, #e8b64c, #b57f1e); color: #2a1c05; border-color: #ffe9b0; }
+.actBtn.armed small { color: #5c430f; }
+.actBtn:disabled { opacity: .38; cursor: default; }
+#undoBtn { flex: none; padding: 0 12px; }
+#endTurnBtn { flex: none; height: 52px; padding: 0 22px; border-radius: 11px; cursor: pointer;
+  border: 3px solid #ffe9b0; background: linear-gradient(180deg, #e0524a, #9c241e); color: #fff;
+  font-size: 18px; font-weight: 900; box-shadow: 0 5px 16px #000a; }
+#endTurnBtn:disabled { opacity: .4; cursor: default; }
+#logStrip { height: 40px; flex: none; font-size: 15.5px; color: #d7e3ff; padding: 3px 4px; line-height: 1.25;
+  overflow: hidden; }
+#logStrip b { color: #ffd97a; }
+#sidePanel { flex: 1; display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.card { background: linear-gradient(180deg, #20294c, #171e3a); border: 2px solid #43548c;
+  border-radius: 12px; padding: 7px 12px; box-shadow: 0 5px 16px #0007; }
+.card h2 { font-size: 13px; letter-spacing: 2px; color: #ffd97a; margin-bottom: 4px; }
+#forecastCard { border-color: #c9a24b; }
+#forecastBody { font-size: 15px; line-height: 1.3; color: #eaf1ff; }
+#forecastBody .vs { display: flex; justify-content: space-between; font-weight: 900; font-size: 17px; }
+#forecastBody .nums { display: flex; gap: 8px; margin: 7px 0; }
+#forecastBody .num { flex: 1; text-align: center; background: #10162e; border: 1.5px solid #43548c;
+  border-radius: 9px; padding: 5px 0; }
+#forecastBody .num b { display: block; font-size: 24px; color: #ffd97a; }
+#forecastBody .num span { font-size: 11.5px; letter-spacing: 1px; color: #a9bde8; }
+#forecastBody .counter { color: #ff9d94; font-weight: 700; }
+#forecastBody .note { color: #9fe8a9; font-weight: 700; }
+#unitCardBody { font-size: 14.5px; line-height: 1.32; color: #eaf1ff; }
+#unitCardBody .hpBar { height: 13px; background: #10162e; border: 1.5px solid #43548c; border-radius: 7px;
+  overflow: hidden; margin: 5px 0; }
+#unitCardBody .hpFill { height: 100%; background: linear-gradient(90deg, #57d977, #b8e986); }
+#unitCardBody .hpFill.enemy { background: linear-gradient(90deg, #e0524a, #ff9d5c); }
+#unitCardBody .statRow { display: flex; gap: 14px; font-weight: 800; font-size: 16px; }
+#unitCardBody .statRow span { color: #a9bde8; font-weight: 600; font-size: 13px; }
+#turnOrder { display: flex; flex-wrap: wrap; gap: 5px; }
+.orderChip { font-size: 12.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+  border: 1.5px solid #3f8cff; color: #cfe9ff; background: #16224a; }
+.orderChip.enemy { border-color: #e0524a; color: #ffd2cc; background: #3a1620; }
+.orderChip.done { opacity: .42; text-decoration: line-through; }
+.orderChip.active { background: #e8b64c; color: #2a1c05; border-color: #ffe9b0; opacity: 1; }
+#phaseNote { margin-top: 6px; font-size: 14px; color: #a9bde8; }
+#terrainBody { font-size: 13.5px; line-height: 1.38; color: #d7e3ff; }
+#logCard { flex: 1; min-height: 0; overflow: hidden; }
+#battleLog { font-size: 13.5px; line-height: 1.36; color: #d7e3ff; }
+#battleLog div:first-child { color: #fff; font-weight: 700; }
+#controlsHint { flex: none; height: 30px; text-align: center; font-size: 14px; color: #8fa3d4; padding-top: 4px; }
+#status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
